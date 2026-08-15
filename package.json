@@ -1,0 +1,17 @@
+{
+  "name": "apisun-taixiu",
+  "version": "1.0.0",
+  "description": "Tai Xiu Prediction API - sun.win",
+  "main": "apisun.js",
+  "scripts": {
+    "start": "node apisun.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
