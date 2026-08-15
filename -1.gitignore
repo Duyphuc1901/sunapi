@@ -1,6 +1,0 @@
-node_modules/
-history.json
-patterns.json
-model_weights.json
-.env
-*.log
