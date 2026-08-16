@@ -83,6 +83,9 @@ let stats = {
     correct: 0,
     wrong: 0,
     consecutiveLosses: 0,
+    consecutiveWins: 0,
+    maxWinStreak: 0,
+    maxLossStreak: 0,
     modelPerformance: {}
 };
 
@@ -104,9 +107,10 @@ let apiResponseData = {
         "tong": 0,
         "dung": 0,
         "sai": 0,
-        "ti_le": "0%"
-    },
-    "id": "@nhan161019"
+        "ti_le": "0%",
+        "chuoi_thang_dai_nhat": 0,
+        "chuoi_thua_dai_nhat": 0
+    }
 };
 
 // ==================== TAI XIU ANALYZER ====================
@@ -1963,10 +1967,14 @@ function connectWebSocket() {
                     stats.total++;
                     if (predictionCorrect) {
                         stats.correct++;
+                        stats.consecutiveWins++;
                         stats.consecutiveLosses = 0;
+                        if (stats.consecutiveWins > stats.maxWinStreak) stats.maxWinStreak = stats.consecutiveWins;
                     } else {
                         stats.wrong++;
+                        stats.consecutiveWins = 0;
                         stats.consecutiveLosses++;
+                        if (stats.consecutiveLosses > stats.maxLossStreak) stats.maxLossStreak = stats.consecutiveLosses;
                     }
                     
                     // Update model weights
@@ -2051,9 +2059,10 @@ function connectWebSocket() {
                         "tong": stats.total,
                         "dung": stats.correct,
                         "sai": stats.wrong,
-                        "ti_le": tiLe
-                    },
-                    "id": "@nhan161019"
+                        "ti_le": tiLe,
+                        "chuoi_thang_dai_nhat": stats.maxWinStreak,
+                        "chuoi_thua_dai_nhat": stats.maxLossStreak
+                    }
                 };
 
                 // Log
@@ -2152,8 +2161,8 @@ connectWebSocket();
 // ==================== KEEPALIVE (tránh Render sleep) ====================
 const SELF_URL = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
 setInterval(() => {
-    const http = SELF_URL.startsWith('https') ? require('https') : require('http');
-    http.get(SELF_URL + '/', (res) => console.log(`[🏓] Self-ping OK: ${res.statusCode}`))
-         .on('error', (e) => console.error('[❌] Self-ping lỗi:', e.message));
+    const http = SELF_URL.startsWith("https") ? require("https") : require("http");
+    http.get(SELF_URL + "/", (res) => console.log(`[🏓] Self-ping OK: ${res.statusCode}`))
+        .on("error", (e) => console.error("[❌] Self-ping lỗi:", e.message));
 }, 10 * 60 * 1000);
 console.log(`[🏓] Keepalive bật - tự ping mỗi 10 phút`);
